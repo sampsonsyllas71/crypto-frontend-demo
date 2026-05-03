@@ -1,12 +1,19 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "../components/common/Container";
 import Button from "../components/common/Button";
 import SectionHeader from "../components/common/SectionHeader";
 import MarketTable from "../components/crypto/MarketTable";
+import type { MarketRow } from "../data/markets";
 import { marketRows } from "../data/markets";
 import { stats } from "../data/stats";
 import { features } from "../data/features";
 import { learnArticles } from "../data/learn";
+import { apiFetch, parseJson } from "../lib/api";
+import {
+  mapApiCryptoToRow,
+  type ApiCryptocurrency,
+} from "../lib/cryptoMappers";
 import heroIllustration from "../assets/hero.svg";
 import appIllustration from "../assets/app.svg";
 import bitcoinIcon from "../assets/bitcoin.svg";
@@ -16,6 +23,38 @@ import cardanoIcon from "../assets/cardano.svg";
 import solanaIcon from "../assets/solana.svg";
 
 function Home() {
+  const [previewRows, setPreviewRows] = useState<MarketRow[]>(() =>
+    marketRows.slice(0, 6)
+  );
+  const [moversRows, setMoversRows] = useState<MarketRow[]>(() =>
+    marketRows.slice(0, 4)
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiFetch("/crypto");
+        const data = await parseJson<{ success?: boolean; data?: ApiCryptocurrency[] }>(
+          res
+        );
+        if (!res.ok || !data.success || !Array.isArray(data.data) || !data.data.length) {
+          return;
+        }
+        const mapped = data.data.map(mapApiCryptoToRow);
+        if (!cancelled) {
+          setPreviewRows(mapped.slice(0, 6));
+          setMoversRows(mapped.slice(0, 4));
+        }
+      } catch {
+        /* keep fallback mock data */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="space-y-20 pb-20">
       <section className="relative overflow-hidden bg-slate-50 pb-16 pt-12">
@@ -45,7 +84,7 @@ function Home() {
                 placeholder="satoshi@nakamoto.com"
                 className="w-full flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400"
               />
-              <Button as={Link} to="/signup" variant="primary" className="px-6">
+              <Button as={Link} to="/register" variant="primary" className="px-6">
                 Sign up
               </Button>
             </div>
@@ -89,14 +128,14 @@ function Home() {
               <span>New on Coinbase</span>
             </div>
             <div className="mt-6 space-y-4 text-sm">
-              {marketRows.slice(0, 6).map((row) => (
+              {previewRows.map((row) => (
                 <div key={row.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <img src={row.icon} alt="" className="h-7 w-7" />
+                    <img src={row.icon} alt="" className="h-7 w-7 rounded-full object-cover" />
                     <span className="font-semibold">{row.name}</span>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold">GHS 10.66</p>
+                    <p className="font-semibold">{row.price}</p>
                     <p
                       className={`text-xs ${
                         row.trend === "up" ? "text-emerald-400" : "text-rose-400"
@@ -119,7 +158,7 @@ function Home() {
             title="Trade top assets"
             subtitle="Track the largest crypto assets by market cap and build your portfolio with real-time insights."
           />
-          <MarketTable rows={marketRows.slice(0, 4)} title="Top movers" showViewAll />
+          <MarketTable rows={moversRows} title="Top movers" showViewAll />
         </Container>
       </section>
 
@@ -218,7 +257,7 @@ function Home() {
               Create your Coinbase account and trade in minutes.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button as={Link} to="/signup" variant="primary">
+              <Button as={Link} to="/register" variant="primary">
                 Create account
               </Button>
               <Button as={Link} to="/learn" variant="ghost">

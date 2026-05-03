@@ -1,19 +1,54 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Container from "../components/common/Container";
 import Button from "../components/common/Button";
-import { setProfile } from "../utils/profile";
+import { apiFetch, parseJson } from "../lib/api";
+import { useAuth } from "../context/AuthContext";
 
 function SignIn() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { setUserFromAuthResponse, refreshUser } = useAuth();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (email) {
-      setProfile({ email });
+    setError(null);
+    setPending(true);
+    try {
+      const res = await apiFetch("/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await parseJson<{
+        success?: boolean;
+        message?: string;
+        user?: { id?: string; name?: string; email?: string };
+      }>(res);
+      if (!res.ok || !data.success || !data.user?.email) {
+        setError(
+          (typeof data.message === "string" && data.message) ||
+            "Unable to sign in. Check your credentials."
+        );
+        return;
+      }
+      setUserFromAuthResponse({
+        id: String(data.user.id ?? ""),
+        name: data.user.name ?? "",
+        email: data.user.email,
+      });
+      await refreshUser();
+      const from = (location.state as { from?: string } | undefined)?.from;
+      const redirectTo = from && from !== "/login" ? from : "/";
+      navigate(redirectTo, { replace: true });
+    } catch {
+      setError("Network error. Is the API running?");
+    } finally {
+      setPending(false);
     }
-    navigate("/home");
   };
 
   return (
@@ -27,6 +62,14 @@ function SignIn() {
             </p>
           </div>
           <form className="space-y-4" onSubmit={handleSubmit}>
+            {error ? (
+              <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+            ) : null}
+            <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
+              <p className="text-sm text-blue-800">
+                <strong>ℹ️ Demo app</strong> – Do not use your real password. This is a learning project.
+              </p>
+            </div>
             <label className="block text-sm text-slate-600">
               Email
               <input
@@ -35,6 +78,7 @@ function SignIn() {
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                required
               />
             </label>
             <label className="block text-sm text-slate-600">
@@ -43,6 +87,9 @@ function SignIn() {
                 type="password"
                 placeholder="••••••••"
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
               />
             </label>
             <div className="flex items-center justify-between text-xs text-slate-500">
@@ -52,13 +99,13 @@ function SignIn() {
               </label>
               <span>Forgot password?</span>
             </div>
-            <Button className="w-full" variant="primary" type="submit">
-              Sign in
+            <Button className="w-full" variant="primary" type="submit" disabled={pending}>
+              {pending ? "Signing in…" : "Sign in"}
             </Button>
           </form>
           <p className="text-center text-sm text-slate-500">
             New to Coinbase?{" "}
-            <Link to="/signup" className="text-[#0052ff]">
+            <Link to="/register" className="text-[#0052ff]">
               Create an account
             </Link>
           </p>

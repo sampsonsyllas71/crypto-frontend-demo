@@ -4,8 +4,10 @@ import Container from "../common/Container";
 import Button from "../common/Button";
 import { navLinks, type NavLinkItem } from "../../data/navLinks.ts";
 import logoMark from "../../assets/logo.svg";
+import { useAuth } from "../../context/AuthContext";
 
 function Navbar() {
+  const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [showIndividuals, setShowIndividuals] = useState(false);
   const [showBusiness, setShowBusiness] = useState(false);
@@ -533,17 +535,40 @@ function Navbar() {
               />
             </svg>
           </button>
-          <Button
-            as={Link}
-            to="/signin"
-            variant="ghost"
-            className="text-slate-700 hover:text-slate-900"
-          >
-            Sign in
-          </Button>
-          <Button as={Link} to="/signup" variant="primary" className="px-4 py-2 text-sm">
-            Sign up
-          </Button>
+          {user ? (
+            <>
+              <Button
+                as={Link}
+                to="/profile"
+                variant="ghost"
+                className="text-slate-700 hover:text-slate-900"
+              >
+                Profile
+              </Button>
+              <Button
+                variant="primary"
+                className="px-4 py-2 text-sm"
+                type="button"
+                onClick={() => logout()}
+              >
+                Sign out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                as={Link}
+                to="/login"
+                variant="ghost"
+                className="text-slate-700 hover:text-slate-900"
+              >
+                Sign in
+              </Button>
+              <Button as={Link} to="/register" variant="primary" className="px-4 py-2 text-sm">
+                Sign up
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -589,12 +614,25 @@ function Navbar() {
               </NavLink>
             ))}
             <div className="flex flex-col gap-3">
-              <Button as={Link} to="/signin" variant="ghost">
-                Sign in
-              </Button>
-              <Button as={Link} to="/signup" variant="primary">
-                Sign up
-              </Button>
+              {user ? (
+                <>
+                  <Button as={Link} to="/profile" variant="ghost">
+                    Profile
+                  </Button>
+                  <Button variant="primary" type="button" onClick={() => logout()}>
+                    Sign out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button as={Link} to="/login" variant="ghost">
+                    Sign in
+                  </Button>
+                  <Button as={Link} to="/register" variant="primary">
+                    Sign up
+                  </Button>
+                </>
+              )}
             </div>
           </Container>
         </div>

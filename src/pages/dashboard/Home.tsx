@@ -30,10 +30,12 @@ export default function DashboardHome() {
             <div className="space-y-3">
               <div
                 className="-mx-2 flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-50"
-                onClick={() => navigate("/crypto")}
+                onClick={() => navigate("/your-crypto")}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(event) => (event.key === "Enter" ? navigate("/crypto") : null)}
+                onKeyDown={(event) =>
+                  event.key === "Enter" ? navigate("/your-crypto") : null
+                }
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">

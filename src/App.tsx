@@ -1,11 +1,13 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import AssetDetail from "./pages/AssetDetail";
 import Learn from "./pages/Learn";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import Profile from "./pages/Profile";
 import DashboardHome from "./pages/dashboard/Home";
 import Trade from "./pages/dashboard/Trade";
 import Lend from "./pages/dashboard/Lend";
@@ -25,8 +27,18 @@ function App() {
         <Route path="explore" element={<Explore />} />
         <Route path="assets/:assetId" element={<AssetDetail />} />
         <Route path="learn" element={<Learn />} />
+        <Route path="login" element={<SignIn />} />
+        <Route path="register" element={<SignUp />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="signup" element={<SignUp />} />
+        <Route
+          path="profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
       </Route>
       <Route path="home" element={<DashboardHome />} />
       <Route path="trade" element={<Trade />} />
@@ -36,7 +48,7 @@ function App() {
       <Route path="asset/:id" element={<DashboardAssetDetail />} />
       <Route path="token-sales" element={<TokenSales />} />
       <Route path="cash" element={<Cash />} />
-      <Route path="crypto" element={<Crypto />} />
+      <Route path="your-crypto" element={<Crypto />} />
       <Route path="onchain-verify" element={<OnchainVerify />} />
       <Route path="advanced-api" element={<AdvancedAPI />} />
       <Route path="advanced" element={<Navigate to="/advanced/spot" replace />} />
