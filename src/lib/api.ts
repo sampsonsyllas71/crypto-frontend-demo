@@ -1,7 +1,7 @@
 export function getApiUrl(): string {
   const raw = import.meta.env.VITE_API_URL as string | undefined;
   if (raw?.trim()) return raw.replace(/\/$/, "");
-  return "/backend";
+  return "https://crypto-backend-demo.onrender.com";
 }
 
 type Json = Record<string, unknown>;
